@@ -1,7 +1,5 @@
 // 帳票に印字する値を組み立てる純粋ロジック（Lark SDK・DOMに依存しない）
 
-export const REIWA_START = Date.UTC(2019, 4, 1) - 9 * 3600 * 1000; // 2019-05-01 00:00 JST
-
 /** タイムスタンプ(ms)を指定タイムゾーンの日時パーツに分解する */
 export function dateParts(ms, timeZone = 'Asia/Tokyo') {
   if (ms === null || ms === undefined || Number.isNaN(ms)) return null;
@@ -15,7 +13,6 @@ export function dateParts(ms, timeZone = 'Asia/Tokyo') {
   const y = +parts.year;
   return {
     y, mo: +parts.month, d: +parts.day, h: +parts.hour, mi: +parts.minute, weekday: wd,
-    reiwa: ms >= REIWA_START ? y - 2018 : null,
   };
 }
 
@@ -62,8 +59,7 @@ export function buildRecord(raw, settings, now = Date.now()) {
   if (!dropoff) warnings.push('降車地点が空です');
   if (!raw.driver) warnings.push('運転者が空です');
   if (settings.dates.instructionDate === 'field' && (raw.instructionAt ?? null) === null) warnings.push('指示日時が空です');
-  for (const [label, ms] of [['乗車日時', startAt], ['降車日時', endAt]])
-    if (ms !== null && ms < REIWA_START) warnings.push(`${label}が令和より前です`);
+  if (settings.dates.acceptanceDate === 'field' && (raw.acceptedAt ?? null) === null) warnings.push('運送引受日が空です');
 
   // 運賃
   let fare = null;
@@ -102,6 +98,8 @@ export function buildRecord(raw, settings, now = Date.now()) {
       ? { name: applicantName, contact: applicantPhone }
       : { name: fx.counterpartyName, contact: fx.counterpartyContact },
     issue,
+    acceptanceDate: settings.dates.acceptanceDate === 'field' ? dateParts(raw.acceptedAt ?? null, tz)
+      : settings.dates.acceptanceDate === 'blank' ? null : issue,
     instructionDate: settings.dates.instructionDate === 'issue' ? issue
       : settings.dates.instructionDate === 'field' ? dateParts(raw.instructionAt ?? null, tz) : null,
     instructionHasTime: settings.dates.instructionDate === 'field',

@@ -62,3 +62,6 @@
 
 .page .line.s { font-size: 8.5pt; }
 .page .line.xs { font-size: 7pt; white-space: normal; line-height: 1.2; }
+
+.page .dt .n.y { min-width: 11mm; }
+.page table.confirm .dt .n.y { min-width: 9mm; }

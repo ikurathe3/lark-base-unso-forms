@@ -52,6 +52,7 @@ function missingRequired() {
   return FIELD_DEFS.filter(d => d.required && !settings.fields[d.key])
     .concat(settings.fare.mode === 'field' && !settings.fields.fare ? [need('fare')] : [])
     .concat(settings.dates.instructionDate === 'field' && !settings.fields.instructionAt ? [need('instructionAt')] : [])
+    .concat(settings.dates.acceptanceDate === 'field' && !settings.fields.acceptedAt ? [need('acceptedAt')] : [])
     .map(d => d.label);
 }
 
@@ -168,6 +169,7 @@ function renderSettings() {
 
   <h3>日付</h3>
   <div class="row"><label>作成年月日・引受日</label>${radio('dates.issue', s.dates.issue, [['today', '印刷した日'], ['ride', '運行日'], ['blank', '空欄（手書き）']])}</div>
+  <div class="row"><label>運送引受書の引受日（「上記のとおり〜」の下）</label>${radio('dates.acceptanceDate', s.dates.acceptanceDate, [['issue', '作成年月日と同じ'], ['field', '「運送引受日」フィールドの値'], ['blank', '空欄（手書き）']])}</div>
   <div class="row"><label>指示年月日</label>${radio('dates.instructionDate', s.dates.instructionDate, [['issue', '作成年月日と同じ'], ['field', '「指示日時」フィールドの値（時刻も印字）'], ['blank', '空欄（手書き）']])}</div>
   <div class="row"><label>確認年月日</label>${radio('dates.confirmDate', s.dates.confirmDate, [['issue', '作成年月日と同じ'], ['blank', '空欄（手書き）']])}</div>
   <label class="check"><input type="checkbox" data-path="driverInConfirm"${s.driverInConfirm ? ' checked' : ''}> 運転者確認（印）の欄に運転者名を印字する</label>

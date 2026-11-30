@@ -6,12 +6,12 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nl = v => esc(v).replace(/\n/g, '<br>');
 const v = (x, cls = '') => `<span class="val ${cls}">${esc(x)}</span>`;
 
-/** 「令和 ８ 年 11 月 20 日（ 金 ） 10 時 05 分」の形。p が null なら空欄 */
+/** 「2026 年 11 月 20 日（ 金 ） 10 時 05 分」の形（西暦）。p が null なら空欄 */
 function dt(p, { time = 'value', weekday = true } = {}) {
   const n = x => (p ? esc(x) : '');
   const pad = x => (p && time === 'value' ? String(x).padStart(2, '0') : '');
   const t = x => (time === 'value' ? n(x) : '');
-  return `<span class="dt">令和<b class="n">${n(p?.reiwa ?? '')}</b>年<b class="n">${n(p?.mo)}</b>月<b class="n">${n(p?.d)}</b>日`
+  return `<span class="dt"><b class="n y">${n(p?.y)}</b>年<b class="n">${n(p?.mo)}</b>月<b class="n">${n(p?.d)}</b>日`
     + (weekday ? `<span class="wd">（<b>${n(p?.weekday)}</b>）</span>` : '')
     + (time !== 'none' ? `<b class="n">${t(p?.h)}</b>時<b class="n">${pad(p?.mi)}</b>分` : '') + '</span>';
 }
@@ -59,7 +59,7 @@ export function acceptancePage(r, settings) {
     </td></tr>
   </table>
   <p class="declare">上記のとおり運送を引き受けます。</p>
-  <p class="issue">${dt(r.issue, { time: 'none', weekday: false })}</p>
+  <p class="issue">${dt(r.acceptanceDate, { time: 'none', weekday: false })}</p>
   <table class="contractor">
     <colgroup><col style="width:30mm"><col></colgroup>
     <tr><th colspan="2" class="head">運送引受者：<span class="val">${esc(fx.contractorName)}</span></th></tr>

@@ -18,11 +18,9 @@ test('時間制運賃：担当者ツールと同じ結果になる', () => {
   assert.equal(timeFare(130, P), 20430);
 });
 
-test('和暦・曜日（日本時間）', () => {
+test('西暦・曜日（日本時間）', () => {
   const p = dateParts(jst('2026-11-20 08:05'));
-  assert.deepEqual([p.reiwa, p.mo, p.d, p.h, p.mi, p.weekday], [8, 11, 20, 8, 5, '金']);
-  assert.equal(dateParts(jst('2019-04-30 23:59')).reiwa, null);
-  assert.equal(dateParts(jst('2019-05-01 00:00')).reiwa, 1);
+  assert.deepEqual([p.y, p.mo, p.d, p.h, p.mi, p.weekday], [2026, 11, 20, 8, 5, '金']);
   assert.equal(dateParts(Date.parse('2026-11-19T15:30:00Z')).d, 20); // UTC 15:30 = JST 翌0:30
 });
 
@@ -88,4 +86,19 @@ test('指示日時：フィールドの値を時刻付きで使う', () => {
   assert.deepEqual([r.instructionDate.d, r.instructionDate.h, r.instructionHasTime], [20, 10, true]);
   assert.ok(renderPages([r], s, { acceptance: false, instruction: true }).includes('<b class="n">10</b>時<b class="n">00</b>分'));
   assert.ok(buildRecord(base, s).warnings.includes('指示日時が空です'));
+});
+
+test('運送引受日：フィールドの値／作成年月日と同じ／空欄', () => {
+  const s = defaultSettings();
+  const base = { startAt: jst('2026-11-21 06:00'), endAt: jst('2026-11-21 07:00'), pickupAddress: 'a', dropoffAddress: 'b', driver: 'x' };
+  assert.equal(buildRecord(base, s, jst('2026-11-25 10:00')).acceptanceDate.d, 25);
+  s.dates.acceptanceDate = 'field';
+  const r = buildRecord({ ...base, acceptedAt: jst('2026-11-18 12:00') }, s);
+  assert.deepEqual([r.acceptanceDate.y, r.acceptanceDate.mo, r.acceptanceDate.d], [2026, 11, 18]);
+  const html = renderPages([r], s, { acceptance: true, instruction: false });
+  assert.ok(html.includes('<b class="n y">2026</b>年<b class="n">11</b>月<b class="n">18</b>日'));
+  assert.ok(!html.includes('令和'));
+  assert.ok(buildRecord(base, s).warnings.includes('運送引受日が空です'));
+  s.dates.acceptanceDate = 'blank';
+  assert.equal(buildRecord(base, s).acceptanceDate, null);
 });

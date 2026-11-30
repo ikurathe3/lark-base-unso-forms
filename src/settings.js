@@ -16,6 +16,7 @@ export const FIELD_DEFS = [
   { key: 'charge', label: '料金', kind: 'number', guess: ['料金'] },
   { key: 'chargeDetail', label: '料金の内訳', guess: ['内訳'] },
   { key: 'instructions', label: 'その他指示事項', guess: ['指示事項', '注意事項', '備考'] },
+  { key: 'acceptedAt', label: '運送引受日', kind: 'date', guess: ['運送引受日', '引受日'] },
   { key: 'instructionAt', label: '指示日時（運行管理者→運転者）', kind: 'date', guess: ['指示日時', '指示年月日'] },
   { key: 'opStartAt', label: '運行開始日時（乗車と違う場合）', kind: 'date', group: 'op', guess: ['運行開始日時', '出庫'] },
   { key: 'opEndAt', label: '運行終了日時（降車と違う場合）', kind: 'date', group: 'op', guess: ['運行終了日時', '入庫'] },
@@ -63,7 +64,7 @@ export function defaultSettings() {
     counterpartySameAsApplicant: true,
     applyMethod: { key: 'app', note: '' },
     fare: { mode: 'field', baseFee: 0, baseMinutes: 60, addFee: 0, addMinutes: 30 },
-    dates: { issue: 'today', instructionDate: 'issue', confirmDate: 'blank' },
+    dates: { issue: 'today', acceptanceDate: 'issue', instructionDate: 'issue', confirmDate: 'blank' },
     driverInConfirm: false,
     timeZone: 'Asia/Tokyo',
   };
