@@ -61,6 +61,7 @@ export function buildRecord(raw, settings, now = Date.now()) {
   if (!pickup) warnings.push('乗車地点が空です');
   if (!dropoff) warnings.push('降車地点が空です');
   if (!raw.driver) warnings.push('運転者が空です');
+  if (settings.dates.instructionDate === 'field' && (raw.instructionAt ?? null) === null) warnings.push('指示日時が空です');
   for (const [label, ms] of [['乗車日時', startAt], ['降車日時', endAt]])
     if (ms !== null && ms < REIWA_START) warnings.push(`${label}が令和より前です`);
 
@@ -101,7 +102,9 @@ export function buildRecord(raw, settings, now = Date.now()) {
       ? { name: applicantName, contact: applicantPhone }
       : { name: fx.counterpartyName, contact: fx.counterpartyContact },
     issue,
-    instructionDate: settings.dates.instructionDate === 'issue' ? issue : null,
+    instructionDate: settings.dates.instructionDate === 'issue' ? issue
+      : settings.dates.instructionDate === 'field' ? dateParts(raw.instructionAt ?? null, tz) : null,
+    instructionHasTime: settings.dates.instructionDate === 'field',
     confirmDate: settings.dates.confirmDate === 'issue' ? issue : null,
   };
 }

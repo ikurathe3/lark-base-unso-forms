@@ -79,3 +79,13 @@ test('HTMLエスケープとページ数', () => {
   assert.equal(html.match(/class="page /g).length, 4);
   assert.equal(renderPages([r], s, { acceptance: false, instruction: true }).match(/class="page /g).length, 1);
 });
+
+test('指示日時：フィールドの値を時刻付きで使う', () => {
+  const s = defaultSettings();
+  s.dates.instructionDate = 'field';
+  const base = { startAt: jst('2026-11-21 06:00'), endAt: jst('2026-11-21 07:00'), pickupAddress: 'a', dropoffAddress: 'b', driver: 'x' };
+  const r = buildRecord({ ...base, instructionAt: jst('2026-11-20 10:00') }, s);
+  assert.deepEqual([r.instructionDate.d, r.instructionDate.h, r.instructionHasTime], [20, 10, true]);
+  assert.ok(renderPages([r], s, { acceptance: false, instruction: true }).includes('<b class="n">10</b>時<b class="n">00</b>分'));
+  assert.ok(buildRecord(base, s).warnings.includes('指示日時が空です'));
+});

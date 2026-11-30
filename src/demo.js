@@ -13,13 +13,15 @@ export const demoSettings = (base) => ({
   },
   applyMethod: { key: 'app', note: '配車アプリ' },
   fare: { mode: 'time', baseFee: 8220, baseMinutes: 60, addFee: 4070, addMinutes: 30 },
+  dates: { ...base.dates, instructionDate: 'field' },
 });
 
+// 指示日時：14時区切りの勤務日の10:00（例：11/21 06:00 の運行は 11/20 勤務）
 export const demoRaw = [
   { startAt: jst('2026-11-20 08:30'), endAt: jst('2026-11-20 09:40'), pickupAddress: '東京都足立区千住0-0-0', pickupPlace: '北千住駅西口',
-    dropoffAddress: '東京都大田区羽田空港3-3-2', dropoffPlace: '羽田空港第3ターミナル', driver: '千住　太郎', vehicle: '足立 500 あ 00-00' },
+    dropoffAddress: '東京都大田区羽田空港3-3-2', dropoffPlace: '羽田空港第3ターミナル', driver: '千住　太郎', vehicle: '足立 500 あ 00-00', instructionAt: jst('2026-11-19 10:00') },
   { startAt: jst('2026-11-20 13:00'), endAt: jst('2026-11-20 13:55'), pickupAddress: '千葉県成田市古込1-1', pickupPlace: '成田空港第1ターミナル',
-    dropoffAddress: '東京都荒川区南千住0-0-0', dropoffPlace: '', driver: '日野　花子', vehicle: '足立 500 い 11-11' },
+    dropoffAddress: '東京都荒川区南千住0-0-0', dropoffPlace: '', driver: '日野　花子', vehicle: '足立 500 い 11-11', instructionAt: jst('2026-11-19 10:00') },
   { startAt: jst('2026-11-21 06:00'), endAt: jst('2026-11-21 08:10'), pickupAddress: '東京都墨田区押上1-1-2', pickupPlace: '東京スカイツリー前',
-    dropoffAddress: '神奈川県足柄下郡箱根町湯本', dropoffPlace: '箱根湯本駅', driver: '千住　太郎', vehicle: '足立 500 あ 00-00' },
+    dropoffAddress: '神奈川県足柄下郡箱根町湯本', dropoffPlace: '箱根湯本駅', driver: '千住　太郎', vehicle: '足立 500 あ 00-00', instructionAt: jst('2026-11-20 10:00') },
 ];
