@@ -102,7 +102,7 @@ export function instructionPage(r, settings) {
   <div class="confirm-title">【指示・確認欄】</div>
   <table class="confirm">
     <colgroup><col style="width:30mm"><col><col style="width:30mm"><col></colgroup>
-    <tr class="stamp"><th>運行管理者<br>指示（印）</th><td></td><th>運転者<br>確認（印）</th><td>${settings.driverInConfirm ? esc(r.driver) : ''}</td></tr>
+    <tr class="stamp"><th>運行管理者<br>指示</th><td></td><th>運転者<br>確認</th><td>${settings.driverInConfirm ? esc(r.driver) : ''}</td></tr>
     <tr><th>指示年月日</th><td>${dt(r.instructionDate, { time: r.instructionHasTime ? 'value' : 'blank', weekday: false })}</td><th>確認年月日</th><td>${dt(r.confirmDate, { time: 'blank', weekday: false })}</td></tr>
   </table>
 </section>`;

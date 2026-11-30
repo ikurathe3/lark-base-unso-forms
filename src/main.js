@@ -172,7 +172,7 @@ function renderSettings() {
   <div class="row"><label>運送引受書の引受日（「上記のとおり〜」の下）</label>${radio('dates.acceptanceDate', s.dates.acceptanceDate, [['issue', '作成年月日と同じ'], ['field', '「運送引受日」フィールドの値'], ['blank', '空欄（手書き）']])}</div>
   <div class="row"><label>指示年月日</label>${radio('dates.instructionDate', s.dates.instructionDate, [['issue', '作成年月日と同じ'], ['field', '「指示日時」フィールドの値（時刻も印字）'], ['blank', '空欄（手書き）']])}</div>
   <div class="row"><label>確認年月日</label>${radio('dates.confirmDate', s.dates.confirmDate, [['issue', '作成年月日と同じ'], ['blank', '空欄（手書き）']])}</div>
-  <label class="check"><input type="checkbox" data-path="driverInConfirm"${s.driverInConfirm ? ' checked' : ''}> 運転者確認（印）の欄に運転者名を印字する</label>
+  <label class="check"><input type="checkbox" data-path="driverInConfirm"${s.driverInConfirm ? ' checked' : ''}> 運転者確認の欄に運転者名を印字する</label>
   `;
   bindSettings();
 }
