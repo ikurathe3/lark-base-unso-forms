@@ -223,4 +223,27 @@ $('save').addEventListener('click', async () => {
   }
 });
 
+// ---------- 版の表示・再読み込み ----------
+// Base は拡張機能の画面（iframe）をキャッシュするため、ボタンで iframe だけを読み込み直す
+const BUILD = typeof __BUILD_TIME__ === 'string' ? __BUILD_TIME__ : '';
+$('version').textContent = BUILD ? '版：' + new Date(BUILD).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '版：開発中';
+$('reload').addEventListener('click', () => {
+  const url = new URL(location.href);
+  url.searchParams.set('r', Date.now().toString(36)); // URL を変えてキャッシュを確実に避ける
+  location.replace(url.toString());
+});
+
+/** 公開中の index.html を取り直し、読み込んでいるスクリプトと違えば「新しい版があります」を出す */
+async function checkUpdate() {
+  try {
+    const current = [...document.scripts].map(s => s.src).find(src => /\/assets\/index-[^/]+\.js/.test(src));
+    if (!current) return; // 開発サーバーでは確認しない
+    const html = await (await fetch(location.pathname, { cache: 'no-store' })).text();
+    const latest = (html.match(/assets\/index-[^"']+\.js/) || [])[0];
+    if (latest && !current.endsWith(latest)) $('update').hidden = false;
+  } catch { /* 確認できなくても動作には影響しない */ }
+}
+checkUpdate();
+window.addEventListener('focus', checkUpdate); // パネルに戻ってきたときも確認する
+
 init().catch(e => { $('status').textContent = '初期化に失敗しました：' + e.message; $('status').className = 'status error'; });

@@ -9,8 +9,12 @@
   <div id="app" class="ui">
     <header>
       <h2>運送引受書・運行指示書</h2>
-      <span id="mode" class="badge"></span>
+      <span class="head-right">
+        <span id="mode" class="badge"></span>
+        <button id="reload" type="button" class="small" title="拡張機能を再読み込みして最新版にします">再読み込み</button>
+      </span>
     </header>
+    <div class="version"><span id="version"></span><span id="update" hidden> ／ <b>新しい版があります。「再読み込み」を押してください</b></span></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="print" aria-selected="true">印刷</button>
       <button role="tab" data-tab="settings" aria-selected="false">設定</button>
