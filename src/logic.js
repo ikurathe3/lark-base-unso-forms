@@ -38,7 +38,7 @@ export const joinPlace = (address, place) => [address, place].map(v => (v || '')
 /**
  * 1件分の生データ（フィールドから読んだ値）と設定から、帳票の表示用データを作る。
  * raw: { startAt, endAt, opStartAt, opEndAt, pickupAddress, pickupPlace, dropoffAddress, dropoffPlace,
- *        opStartAddress, opStartPlace, opEndAddress, opEndPlace, driver, vehicle, fare, charge,
+ *        opStartAddress, opStartPlace, opEndAddress, opEndPlace, driver, vehicle, fare, toll, charge,
  *        chargeDetail, instructions, applicantName, applicantPhone }
  */
 export function buildRecord(raw, settings, now = Date.now()) {
@@ -72,8 +72,13 @@ export function buildRecord(raw, settings, now = Date.now()) {
     fare = toNumber(raw.fare);
     if (raw.fare && fare === null) warnings.push('運賃フィールドを数値として読めません');
   }
-  const charge = toNumber(raw.charge);
+  // 料金 ＝ 料金フィールド ＋ 高速代。高速代があれば内訳に「高速代：x,xxx円」を加える
+  const toll = toNumber(raw.toll);
+  if (raw.toll && toll === null) warnings.push('高速代フィールドを数値として読めません');
+  const otherCharge = toNumber(raw.charge);
+  const charge = otherCharge === null && !toll ? null : (otherCharge || 0) + (toll || 0);
   const total = fare === null && charge === null ? null : (fare || 0) + (charge || 0);
+  const chargeDetail = [toll ? `高速代：${yen(toll)}円` : '', raw.chargeDetail || ''].filter(Boolean).join('　');
 
   // 日付
   const issueMs = settings.dates.issue === 'today' ? now
@@ -90,8 +95,8 @@ export function buildRecord(raw, settings, now = Date.now()) {
     pickup, dropoff, opStartPlace, opEndPlace,
     start: dateParts(startAt, tz), end: dateParts(endAt, tz),
     opStart: dateParts(opStartAt, tz), opEnd: dateParts(opEndAt, tz),
-    minutes, fare, charge, total,
-    chargeDetail: raw.chargeDetail || '',
+    minutes, fare, toll, charge, total,
+    chargeDetail,
     instructions: raw.instructions || fx.instructions || '',
     applicant: { name: applicantName, phone: applicantPhone, other: fx.applicantOther },
     counterparty: settings.counterpartySameAsApplicant

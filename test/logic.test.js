@@ -102,3 +102,17 @@ test('運送引受日：フィールドの値／作成年月日と同じ／空�
   s.dates.acceptanceDate = 'blank';
   assert.equal(buildRecord(base, s).acceptanceDate, null);
 });
+
+test('高速代：料金に加算し、内訳に「高速代：x,xxx円」', () => {
+  const s = defaultSettings();
+  s.fare = { mode: 'time', baseFee: 8220, baseMinutes: 60, addFee: 4070, addMinutes: 30 };
+  const base = { startAt: jst('2026-11-21 06:00'), endAt: jst('2026-11-21 07:00'), pickupAddress: 'a', dropoffAddress: 'b', driver: 'x' };
+  const r = buildRecord({ ...base, toll: '1,320' }, s);
+  assert.deepEqual([r.fare, r.toll, r.charge, r.total, r.chargeDetail], [8220, 1320, 1320, 9540, '高速代：1,320円']);
+  const html = renderPages([r], s, { acceptance: true, instruction: false });
+  assert.ok(html.includes('高速代：1,320円'));
+  const r0 = buildRecord({ ...base, toll: 0 }, s);
+  assert.deepEqual([r0.charge, r0.total, r0.chargeDetail], [null, 8220, '']);
+  const r2 = buildRecord({ ...base, toll: 500, charge: 1000, chargeDetail: '待機料' }, s);
+  assert.deepEqual([r2.charge, r2.chargeDetail], [1500, '高速代：500円　待機料']);
+});
